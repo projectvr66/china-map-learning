@@ -31,8 +31,7 @@
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-      will-change: transform, opacity;
+      animation: scaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: visible;
     }
     .map-image {
@@ -79,7 +78,7 @@
       cursor: pointer;
       filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.55));
       animation: starFloat 3.5s ease-in-out infinite;
-      transition: transform 0.25s ease;
+      transition: transform 0.2s ease;
     }
     .map-star:hover {
       transform: translate(-50%, -50%) scale(1.12) rotate(8deg);
@@ -94,12 +93,11 @@
       position: absolute;
       transform: translate3d(-50%, -100%, 0);
       cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
       z-index: 12;
       filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
       opacity: 0;
-      animation: pinFadeIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, bounce-pin 3s ease-in-out infinite;
-      will-change: transform, opacity;
+      animation: pinFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, bounce-pin 3s ease-in-out infinite;
     }
     .pin:hover {
       transform: translate3d(-50%, -100%, 0) scale(1.18);
@@ -149,7 +147,7 @@
       border-radius: 10px;
       cursor: pointer;
       z-index: 13;
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
     .label-hotspot-btn:hover,
     .label-hotspot-btn.active {
@@ -177,7 +175,7 @@
       border: none;
       padding: 0;
       filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.4));
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
     }
     .chest-btn:hover {
       filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.7));
@@ -210,7 +208,7 @@
       display: block;
       user-select: none;
       pointer-events: none;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .pulse-ring {
@@ -235,10 +233,10 @@
       0%, 100% { transform: translate3d(-50%, -100%, 0); }
       50% { transform: translate3d(-50%, calc(-100% - 8px), 0); }
     }
-    .pin:nth-child(odd) { animation-delay: 0.1s, 0.4s; }
-    .pin:nth-child(even) { animation-delay: 0.25s, 0.9s; }
+    .pin:nth-child(odd) { animation-delay: 0.04s, 0.4s; }
+    .pin:nth-child(even) { animation-delay: 0.08s, 0.9s; }
     @keyframes pinFadeIn {
-      from { opacity: 0; transform: translate3d(-50%, -100%, 0) scale(0.3); }
+      from { opacity: 0; transform: translate3d(-50%, -100%, 0) scale(0.75); }
       to { opacity: 1; transform: translate3d(-50%, -100%, 0) scale(1); }
     }
 
@@ -257,7 +255,7 @@
       white-space: nowrap;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
       z-index: 50;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -293,7 +291,7 @@
       -webkit-backdrop-filter: blur(8px);
       z-index: 9999;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.18s ease;
     }
     .modal-overlay.active {
       display: flex;
@@ -309,8 +307,8 @@
       overflow-y: auto;
       border-radius: 18px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
-      transform: scale(0.92);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-overlay.active .modal-content {
       transform: scale(1);
@@ -334,7 +332,7 @@
       cursor: pointer;
       color: #fff;
       z-index: 10;
-      transition: background 0.2s, transform 0.2s;
+      transition: background 0.18s, transform 0.18s;
     }
     .modal-close:hover {
       background: rgba(220, 38, 38, 0.9);
@@ -351,8 +349,8 @@
       border-radius: 20px;
       padding: 10px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-      transform: scale(0.92);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
     .modal-overlay.active .chest-modal-content {
@@ -378,7 +376,7 @@
       background: transparent;
       border: 2px solid transparent;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
     .stage-btn:hover {
       background: rgba(251, 191, 36, 0.25);
@@ -406,7 +404,7 @@
       padding: 15px 10px 15px 15px;
       z-index: 45;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
     }
@@ -441,7 +439,7 @@
       background: rgba(255, 255, 255, 0.55);
       margin-bottom: 8px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: background 0.16s ease, transform 0.16s ease;
       color: #1f2937;
       border: 1px solid rgba(255, 255, 255, 0.55);
       width: 100%;
@@ -467,18 +465,31 @@
       border-radius: 50%;
       backdrop-filter: blur(6px);
       cursor: pointer;
-      transition: all 0.25s;
+      transition: all 0.2s;
       border: 1px solid rgba(255, 255, 255, 0.3);
     }
     .audio-control:hover { background: rgba(0, 0, 0, 0.75); transform: scale(1.08); }
 
     @keyframes scaleIn {
-      from { opacity: 0; transform: scale(0.96); }
+      from { opacity: 0; transform: scale(0.985); }
       to { opacity: 1; transform: scale(1); }
     }
-    .fade-enter { opacity: 0; transform: scale(0.98); }
-    .fade-enter-active { opacity: 1; transform: scale(1); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .fade-exit-active { opacity: 0; transform: scale(1.02); transition: opacity 0.35s ease, transform 0.35s ease; pointer-events: none; }
+        .fade-enter {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    .fade-enter-active {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-exit-active {
+      opacity: 0;
+      transform: scale(1.015);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      pointer-events: none;
+    }
+
 
     .custom-scroll::-webkit-scrollbar { width: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
@@ -494,8 +505,8 @@
       border-radius: 18px;
       padding: 12px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-      transform: scale(0.92);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-overlay.active .pinyin-modal-content {
       transform: scale(1);
@@ -569,20 +580,20 @@
 <body class="h-full overflow-hidden">
 
   <!-- เพลงพื้นหลัง -->
-  <audio id="bg-music" loop preload="metadata">
+  <audio id="bg-music" loop preload="auto">
     <source src="Media1.m4a" type="audio/mp4">
   </audio>
 
   <!-- หน้าปกแรก -->
   <div id="welcome-screen" class="fixed inset-0 w-full h-[100dvh] z-50 overflow-hidden bg-black">
-    <video id="welcome-video" class="w-full h-full object-cover object-center" autoplay muted loop playsinline>
+    <video id="welcome-video" class="w-full h-full object-cover object-center" autoplay muted loop playsinline preload="auto">
       <source src="หน้าปกแรก.mp4" type="video/mp4">
     </video>
 
     <div class="absolute inset-x-0 flex justify-end z-10"
          style="bottom: clamp(20px, 5vh, 56px); padding-right: clamp(16px, 4vw, 64px); padding-left: 16px;">
-      <button onclick="enterMap()"
-        class="bg-gradient-to-r from-purple-600/80 to-indigo-500/80 hover:from-purple-500 hover:to-indigo-400 text-white font-extrabold rounded-2xl border-2 border-amber-300 shadow-[0_10px_30px_rgba(88,28,135,0.45)] backdrop-blur-md transition-all duration-300 transform hover:scale-105 active:scale-95 whitespace-nowrap"
+      <button type="button" onclick="enterMap()"
+        class="bg-gradient-to-r from-purple-600/80 to-indigo-500/80 hover:from-purple-500 hover:to-indigo-400 text-white font-extrabold rounded-2xl border-2 border-amber-300 shadow-[0_10px_30px_rgba(88,28,135,0.45)] backdrop-blur-md transition-all duration-200 transform hover:scale-105 active:scale-95 whitespace-nowrap"
         style="padding: clamp(10px, 1.8vw, 24px) clamp(24px, 5vw, 96px); font-size: clamp(16px, 2.2vw, 30px);">
         เข้าสู่ระบบ →
       </button>
@@ -613,7 +624,7 @@
     <div class="min-h-full p-4 md:p-8 relative pb-28">
       <!-- ปุ่มกลับ -->
       <div class="mb-4 flex justify-start items-center max-w-6xl mx-auto pl-10 md:pl-0">
-        <button onclick="goBack()" class="flex items-center gap-2 px-4 md:px-6 py-2 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-lg backdrop-blur-sm border border-white/25 transition-all active:scale-95">
+        <button type="button" onclick="goBack()" class="flex items-center gap-2 px-4 md:px-6 py-2 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-lg backdrop-blur-sm border border-white/25 transition-all active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -638,23 +649,23 @@
         <!-- ดาว 3 ดวง -->
         <img src="star.png" alt="ดาวดวงที่ 1" id="map-star" class="map-star"
              style="left: 8%; top: 14%;"
-             onclick="showStarSummary()" title="มาออกเสียงพยัญชนะกันเถอะ">
+             onclick="showStarSummary()" title="มาออกเสียงพยัญชนะกันเถอะ" decoding="async">
         <img src="star.png" alt="ดาวดวงที่ 2" id="map-star-2" class="map-star"
              style="left: 8%; top: 32%;"
-             onclick="openStarBoard('vowel')" title="มาออกเสียงสระกันเถอะ">
+             onclick="openStarBoard('vowel')" title="มาออกเสียงสระกันเถอะ" decoding="async">
         <img src="star.png" alt="ดาวดวงที่ 3" id="map-star-3" class="map-star"
              style="left: 8%; top: 50%;"
-             onclick="openStarBoard('tone')" title="มาออกเสียงวรรณยุกต์กันเถอะ">
+             onclick="openStarBoard('tone')" title="มาออกเสียงวรรณยุกต์กันเถอะ" decoding="async">
 
         <!-- ตัวละครมุม -->
-        <img src="จิ้งจอกเก้าหางร่ายมนตร์ดอกบัวชมพู.png" alt="จิ้งจอกเก้าหาง" class="map-mascot mascot-fox">
-        <img src="จอมเวทฟีนิกซ์เพลิงน้อย.png" alt="จอมเวทฟีนิกซ์เพลิงน้อย" class="map-mascot mascot-phoenix">
+        <img src="จิ้งจอกเก้าหางร่ายมนตร์ดอกบัวชมพู.png" alt="จิ้งจอกเก้าหาง" class="map-mascot mascot-fox" decoding="async">
+        <img src="จอมเวทฟีนิกซ์เพลิงน้อย.png" alt="จอมเวทฟีนิกซ์เพลิงน้อย" class="map-mascot mascot-phoenix" decoding="async">
 
         <div id="pins-container"></div>
       </div>
 
       <!-- ปุ่มเปิด/ปิดเพลง -->
-      <button onclick="toggleMusic()" class="audio-control" id="audio-btn" title="ปิด/เปิดเพลง">
+      <button type="button" onclick="toggleMusic()" class="audio-control" id="audio-btn" title="ปิด/เปิดเพลง">
         <svg id="icon-sound-on" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
         </svg>
@@ -668,7 +679,7 @@
   <!-- Modal เปิดโปสเตอร์เมือง / แจ้งเตือน -->
   <div class="modal-overlay" id="modal-overlay">
     <div class="modal-content bg-gradient-to-br from-slate-900 to-teal-950 text-white border-2 border-amber-300/70 p-6 md:p-8 text-center">
-      <button class="modal-close" onclick="closeModal()">
+      <button type="button" class="modal-close" onclick="closeModal()">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
@@ -686,13 +697,13 @@
   <!-- Modal กติกาและด่านเกมหีบสมบัติ -->
   <div class="modal-overlay" id="chest-game-overlay">
     <div class="chest-modal-content">
-      <button class="modal-close" onclick="closeChestGameModal()">
+      <button type="button" class="modal-close" onclick="closeChestGameModal()">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
       <div class="chest-game-wrapper">
-        <img src="Game.jpeg" alt="กติกาด่านเกมหีบสมบัติ" class="chest-game-img">
+        <img src="Game.jpeg" alt="กติกาด่านเกมหีบสมบัติ" class="chest-game-img" decoding="async">
         <button type="button" class="stage-btn stage-btn-1" onclick="playStage(1)" title="เข้าเล่นด่านที่ 1"></button>
         <button type="button" class="stage-btn stage-btn-2" onclick="playStage(2)" title="เข้าเล่นด่านที่ 2"></button>
         <button type="button" class="stage-btn stage-btn-3" onclick="playStage(3)" title="เข้าเล่นด่านที่ 3"></button>
@@ -710,7 +721,7 @@
   <!-- Modal กระดานฝึกฟังเสียง (ดาว 1–3) -->
   <div class="modal-overlay" id="pinyin-modal-overlay">
     <div class="pinyin-modal-content">
-      <button class="modal-close" onclick="closeStarBoard('pinyin')" title="ปิดกระดาน">
+      <button type="button" class="modal-close" onclick="closeStarBoard('pinyin')" title="ปิดกระดาน">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
@@ -719,7 +730,7 @@
         🔊 แบบฝึกฟังเสียงพยัญชนะจีน (声母 shēngmǔ)
       </div>
       <div class="pinyin-board-wrap">
-        <img src="pinyin-board.png" alt="กระดานพยัญชนะจีน 23 เสียง" class="pinyin-board-img">
+        <img src="pinyin-board.png" alt="กระดานพยัญชนะจีน 23 เสียง" class="pinyin-board-img" decoding="async">
         <div id="pinyin-hotspots"></div>
       </div>
       <div id="pinyin-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
@@ -730,7 +741,7 @@
 
   <div class="modal-overlay" id="vowel-modal-overlay">
     <div class="pinyin-modal-content">
-      <button class="modal-close" onclick="closeStarBoard('vowel')" title="ปิดกระดาน">
+      <button type="button" class="modal-close" onclick="closeStarBoard('vowel')" title="ปิดกระดาน">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
@@ -739,7 +750,7 @@
         🔊 แบบฝึกฟังเสียงสระจีน (韵母 yùnmǔ)
       </div>
       <div class="pinyin-board-wrap">
-        <img src="vowel-board.png" alt="กระดานสระจีน" class="pinyin-board-img">
+        <img src="vowel-board.png" alt="กระดานสระจีน" class="pinyin-board-img" decoding="async">
         <div id="vowel-hotspots"></div>
       </div>
       <div id="vowel-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
@@ -750,7 +761,7 @@
 
   <div class="modal-overlay" id="tone-modal-overlay">
     <div class="pinyin-modal-content">
-      <button class="modal-close" onclick="closeStarBoard('tone')" title="ปิดกระดาน">
+      <button type="button" class="modal-close" onclick="closeStarBoard('tone')" title="ปิดกระดาน">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
@@ -759,7 +770,7 @@
         🔊 แบบฝึกฟังเสียงวรรณยุกต์จีน (声调 shēngdiào)
       </div>
       <div class="pinyin-board-wrap">
-        <img src="tone-board.png" alt="กระดานวรรณยุกต์จีน" class="pinyin-board-img">
+        <img src="tone-board.png" alt="กระดานวรรณยุกต์จีน" class="pinyin-board-img" decoding="async">
         <div id="tone-hotspots"></div>
       </div>
       <div id="tone-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
@@ -772,12 +783,17 @@
     const welcomeScreen = document.getElementById('welcome-screen');
     const welcomeVideo = document.getElementById('welcome-video');
     const mapScreen = document.getElementById('map-screen');
+    const sidebarMenu = document.getElementById('sidebar-menu');
+    const toggleIcon = document.getElementById('toggle-icon');
     const audio = document.getElementById('bg-music');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
 
     let isMusicPlaying = false;
     let isUserMuted = false;
     let isOnMapScreen = false;
     let isActivityOpen = false;
+    let isTransitioning = false;
     let activeTooltip = null;
     let currentChestLoc = null;
 
@@ -818,7 +834,7 @@
         cityZh: "上海",
         cityTh: "เซี่ยงไฮ้",
         menuPosterName: "โปสเตอร์เมืองเซี่ยงไฮ้ (上海)",
-        posterImage: "",
+        posterImage: "poster2.jpg",
         pinPos: { x: 81, y: 43 },
         labelPos: { x: 89, y: 39.5 },
         labelSize: { w: 11.2, h: 4.3 },
@@ -837,7 +853,7 @@
         cityZh: "重庆",
         cityTh: "ฉงชิ่ง",
         menuPosterName: "โปสเตอร์เมืองฉงชิ่ง (重庆)",
-        posterImage: "",
+        posterImage: "poster3.jpg",
         pinPos: { x: 37, y: 50 },
         labelPos: { x: 45, y: 46.5 },
         labelSize: { w: 11.2, h: 4.3 },
@@ -856,7 +872,7 @@
         cityZh: "广州",
         cityTh: "กว่างโจว",
         menuPosterName: "โปสเตอร์เมืองกว่างโจว (广州)",
-        posterImage: "",
+        posterImage: "poster4.jpg",
         pinPos: { x: 54, y: 69 },
         labelPos: { x: 62, y: 65 },
         labelSize: { w: 11.2, h: 4.3 },
@@ -875,7 +891,7 @@
         cityZh: "深圳",
         cityTh: "เซินเจิ้น",
         menuPosterName: "โปสเตอร์เมืองเซินเจิ้น (深圳)",
-        posterImage: "",
+        posterImage: "poster5.jpg",
         pinPos: { x: 76, y: 91 },
         labelPos: { x: 84.5, y: 86.5 },
         labelSize: { w: 11.2, h: 4.3 },
@@ -921,7 +937,9 @@
     let questProgress = loadProgress();
 
     function saveProgress() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(questProgress));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questProgress));
+      } catch {}
     }
 
     function isCityUnlocked(cityId) {
@@ -1008,8 +1026,8 @@
     }
 
     function updateAudioIcon() {
-      document.getElementById('icon-sound-on').classList.toggle('hidden', !isMusicPlaying);
-      document.getElementById('icon-sound-off').classList.toggle('hidden', isMusicPlaying);
+      iconSoundOn.classList.toggle('hidden', !isMusicPlaying);
+      iconSoundOff.classList.toggle('hidden', isMusicPlaying);
     }
 
     function pauseBgMusicForExternal() {
@@ -1038,61 +1056,89 @@
       syncBgMusic();
     }
 
+    function warmupMapAssets() {
+      const assets = [
+        'map.png',
+        'star.png',
+        'pin.png',
+        'chest.png',
+        'Game.jpeg',
+        'poster.jpg',
+        'จิ้งจอกเก้าหางร่ายมนตร์ดอกบัวชมพู.png',
+        'จอมเวทฟีนิกซ์เพลิงน้อย.png'
+      ];
+      assets.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    }
+
     function enterMap() {
+      if (isTransitioning || isOnMapScreen) return;
+      isTransitioning = true;
+
       if (welcomeVideo) welcomeVideo.pause();
       isOnMapScreen = true;
-      syncBgMusic();
+
+      if (window.innerWidth <= 768) {
+        sidebarMenu.classList.add('collapsed');
+        toggleIcon.setAttribute('d', 'M9 5l7 7-7 7');
+      }
+
+      mapScreen.classList.remove('hidden');
+      mapScreen.classList.add('fade-enter');
       welcomeScreen.classList.add('fade-exit-active');
+
+      // รอให้เบราว์เซอร์วาดเฟรมแรกของแผนที่ก่อนค่อยเริ่มเฟด จะสมูทไม่กระตุก
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          mapScreen.classList.add('fade-enter-active');
+          mapScreen.classList.remove('fade-enter');
+        });
+      });
+
+      syncBgMusic();
 
       setTimeout(() => {
         welcomeScreen.classList.add('hidden');
         welcomeScreen.classList.remove('fade-exit-active');
-        mapScreen.classList.remove('hidden');
-
-        if (window.innerWidth <= 768) {
-          document.getElementById('sidebar-menu').classList.add('collapsed');
-          document.getElementById('toggle-icon').setAttribute('d', 'M9 5l7 7-7 7');
-        }
-
-        requestAnimationFrame(() => {
-          mapScreen.classList.add('fade-enter');
-          requestAnimationFrame(() => {
-            mapScreen.classList.add('fade-enter-active');
-            mapScreen.classList.remove('fade-enter');
-            setTimeout(() => mapScreen.classList.remove('fade-enter-active'), 500);
-          });
-        });
-      }, 350);
+        mapScreen.classList.remove('fade-enter-active');
+        isTransitioning = false;
+      }, 430);
     }
 
     function goBack() {
+      if (isTransitioning || !isOnMapScreen) return;
+      isTransitioning = true;
+
       isOnMapScreen = false;
       audio.currentTime = 0;
       syncBgMusic();
+
+      welcomeScreen.classList.remove('hidden');
+      welcomeScreen.classList.add('fade-enter');
       mapScreen.classList.add('fade-exit-active');
+      if (welcomeVideo) welcomeVideo.play().catch(() => {});
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          welcomeScreen.classList.add('fade-enter-active');
+          welcomeScreen.classList.remove('fade-enter');
+        });
+      });
 
       setTimeout(() => {
         mapScreen.classList.add('hidden');
         mapScreen.classList.remove('fade-exit-active', 'fade-enter-active');
-        welcomeScreen.classList.remove('hidden');
-        if (welcomeVideo) welcomeVideo.play().catch(() => {});
-
-        requestAnimationFrame(() => {
-          welcomeScreen.classList.add('fade-enter');
-          requestAnimationFrame(() => {
-            welcomeScreen.classList.add('fade-enter-active');
-            welcomeScreen.classList.remove('fade-enter');
-            setTimeout(() => welcomeScreen.classList.remove('fade-enter-active'), 500);
-          });
-        });
-      }, 350);
+        welcomeScreen.classList.remove('fade-enter-active');
+        isTransitioning = false;
+      }, 430);
     }
 
     function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar-menu');
-      const icon = document.getElementById('toggle-icon');
-      sidebar.classList.toggle('collapsed');
-      icon.setAttribute('d', sidebar.classList.contains('collapsed') ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7');
+      sidebarMenu.classList.toggle('collapsed');
+      toggleIcon.setAttribute('d', sidebarMenu.classList.contains('collapsed') ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7');
     }
 
     function handleTouchTooltip(el, onSecondTap) {
@@ -1166,7 +1212,7 @@
           <div class="pin-tooltip">${loc.displayNumber}. ${loc.activityName}</div>
           <div class="pulse-ring"></div>
           <div class="pin-visual">
-            <img src="pin.png" alt="${loc.activityName}" class="pin-img">
+            <img src="pin.png" alt="${loc.activityName}" class="pin-img" decoding="async">
             <span class="pin-number">${loc.displayNumber}</span>
           </div>
         `;
@@ -1219,7 +1265,7 @@
         chestBtn.style.top = `${loc.chestPos.y}%`;
         chestBtn.innerHTML = `
           <div class="pin-tooltip">${loc.chestTitle}</div>
-          <img src="chest.png" alt="${loc.chestTitle}" class="chest-img">
+          <img src="chest.png" alt="${loc.chestTitle}" class="chest-img" decoding="async">
         `;
         chestBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1288,20 +1334,24 @@
         starSection.appendChild(btn);
       });
 
-      pinsContainer.innerHTML = '';
-      pinsContainer.appendChild(fragmentPins);
+      pinsContainer.replaceChildren(fragmentPins);
 
-      sidebarList.innerHTML = '';
-      sidebarList.appendChild(videoSection);
-      sidebarList.appendChild(posterSection);
-      sidebarList.appendChild(chestSection);
-      sidebarList.appendChild(starSection);
+      const sidebarFrag = document.createDocumentFragment();
+      sidebarFrag.append(videoSection, posterSection, chestSection, starSection);
+      sidebarList.replaceChildren(sidebarFrag);
 
       applyCityLockVisuals();
     }
 
     const modalOverlay = document.getElementById('modal-overlay');
     const chestGameOverlay = document.getElementById('chest-game-overlay');
+
+    function setScreenLock(locked) {
+      document.body.style.overflow = locked ? 'hidden' : '';
+      mapScreen.style.overflowY = locked ? 'hidden' : 'auto';
+      isActivityOpen = locked;
+      syncBgMusic();
+    }
 
     function showModalContent({ icon, heading, body, actionText, actionUrl, isPoster = false }) {
       const contentEl = modalOverlay.querySelector('.modal-content');
@@ -1332,10 +1382,7 @@
       }
 
       modalOverlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      mapScreen.style.overflowY = 'hidden';
-      isActivityOpen = true;
-      syncBgMusic();
+      setScreenLock(true);
     }
 
     function openCityVideo(loc) {
@@ -1380,19 +1427,13 @@
       currentChestLoc = loc;
       updateChestQuestStatusText(loc);
       chestGameOverlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      mapScreen.style.overflowY = 'hidden';
-      isActivityOpen = true;
-      syncBgMusic();
+      setScreenLock(true);
     }
 
     function closeChestGameModal() {
       chestGameOverlay.classList.remove('active');
       currentChestLoc = null;
-      document.body.style.overflow = '';
-      mapScreen.style.overflowY = 'auto';
-      isActivityOpen = false;
-      syncBgMusic();
+      setScreenLock(false);
     }
 
     function completeCurrentChestQuest() {
@@ -1434,10 +1475,7 @@
 
     function closeModal() {
       modalOverlay.classList.remove('active');
-      document.body.style.overflow = '';
-      mapScreen.style.overflowY = 'auto';
-      isActivityOpen = false;
-      syncBgMusic();
+      setScreenLock(false);
     }
 
     document.getElementById('map-wrapper').addEventListener('click', () => {
@@ -1473,7 +1511,7 @@
       const cfg = starBoardsConfig[key];
       const container = document.getElementById(cfg.hotspotsId);
       if (!container) return;
-      container.innerHTML = '';
+      const frag = document.createDocumentFragment();
       cfg.items.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1483,8 +1521,9 @@
         btn.setAttribute('aria-label', `ฟังเสียง ${item.ch}`);
         btn.title = `คลิกเพื่อฟังเสียง "${item.ch}"`;
         btn.addEventListener('click', () => playStarSound(key, item.ch, btn));
-        container.appendChild(btn);
+        frag.appendChild(btn);
       });
+      container.replaceChildren(frag);
     }
 
     function playStarSound(key, ch, btn) {
@@ -1512,10 +1551,7 @@
       const overlay = document.getElementById(cfg.overlayId);
       if (!overlay) return;
       overlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      mapScreen.style.overflowY = 'hidden';
-      isActivityOpen = true;
-      syncBgMusic();
+      setScreenLock(true);
     }
 
     function closeStarBoard(key) {
@@ -1523,19 +1559,26 @@
       const overlay = document.getElementById(cfg.overlayId);
       if (!overlay) return;
       overlay.classList.remove('active');
-      document.body.style.overflow = '';
-      mapScreen.style.overflowY = 'auto';
       if (currentStarAudio) {
         currentStarAudio.pause();
         currentStarAudio.currentTime = 0;
       }
-      isActivityOpen = false;
-      syncBgMusic();
+      setScreenLock(false);
     }
 
     function showStarSummary() {
       openStarBoard('pinyin');
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (modalOverlay.classList.contains('active')) closeModal();
+      if (chestGameOverlay.classList.contains('active')) closeChestGameModal();
+      Object.keys(starBoardsConfig).forEach((key) => {
+        const el = document.getElementById(starBoardsConfig[key].overlayId);
+        if (el?.classList.contains('active')) closeStarBoard(key);
+      });
+    });
 
     Object.keys(starBoardsConfig).forEach((key) => {
       const overlay = document.getElementById(starBoardsConfig[key].overlayId);
@@ -1548,6 +1591,12 @@
     });
 
     createPinsAndList();
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(warmupMapAssets, { timeout: 1200 });
+    } else {
+      setTimeout(warmupMapAssets, 300);
+    }
   </script>
 </body>
 </html>

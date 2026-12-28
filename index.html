@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>เรียนภาษาจีนกับเหล่าซือมะลิ</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="/_sdk/element_sdk.js"></script>
+    <link rel="icon" href="star.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -575,7 +575,6 @@
       50% { transform: translateY(-10px) rotate(-2deg); }
     }
   </style>
-  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
 </head>
 <body class="h-full overflow-hidden">
 
@@ -586,7 +585,10 @@
 
   <!-- หน้าปกแรก -->
   <div id="welcome-screen" class="fixed inset-0 w-full h-[100dvh] z-50 overflow-hidden bg-black">
-    <video id="welcome-video" class="w-full h-full object-cover object-center" autoplay muted loop playsinline preload="auto">
+    <video id="welcome-video"
+           class="w-full h-full object-cover object-center"
+           poster="หน้าปกแรก-poster.jpg"
+           autoplay muted loop playsinline preload="auto" fetchpriority="high">
       <source src="หน้าปกแรก.mp4" type="video/mp4">
     </video>
 
@@ -599,6 +601,7 @@
       </button>
     </div>
   </div>
+
 
   <!-- หน้าแผนที่ 5 เมืองจีน -->
   <div id="map-screen" class="fixed inset-0 w-full h-full overflow-y-auto overflow-x-hidden hidden"
@@ -1597,6 +1600,14 @@
     } else {
       setTimeout(warmupMapAssets, 300);
     }
+    if (welcomeVideo) {
+      welcomeVideo.load();
+      welcomeVideo.play().catch(() => {});
+      welcomeVideo.addEventListener('canplay', () => {
+        if (!isOnMapScreen) welcomeVideo.play().catch(() => {});
+      }, { once: true });
+    }
+
   </script>
 </body>
 </html>

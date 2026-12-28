@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เรียนภาษาจีนกับเหล่าซือมะลิ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      box-sizing: border-box;
+      font-family: 'Prompt', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    * {
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* คอนเทนเนอร์แผนที่ */
+    .map-container {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, opacity;
+      overflow: visible;
+    }
+    .map-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      transform: translateZ(0);
+    }
+
+    /* สถานะล็อกเมือง (จุดเทา + กุญแจ) */
+    .city-locked {
+      filter: grayscale(100%) brightness(0.72) !important;
+      opacity: 0.65 !important;
+    }
+    .lock-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.75);
+      border-radius: 9999px;
+      font-size: 11px;
+      line-height: 1;
+      padding: 3px 5px;
+      pointer-events: none;
+      z-index: 35;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .sidebar-item.city-locked {
+      cursor: not-allowed;
+    }
+
+    /* ดาวสีทองฝั่งซ้าย */
+    .map-star {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(54px, 11vw, 130px);
+      height: auto;
+      z-index: 15;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.55));
+      animation: starFloat 3.5s ease-in-out infinite;
+      transition: transform 0.25s ease;
+    }
+    .map-star:hover {
+      transform: translate(-50%, -50%) scale(1.12) rotate(8deg);
+    }
+    @keyframes starFloat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+      50% { transform: translate(-50%, calc(-50% - 8px)) scale(1.06) rotate(4deg); }
+    }
+
+    /* หมุดกิจกรรม (pin.png -> วิดีโอ YouTube) */
+    .pin {
+      position: absolute;
+      transform: translate3d(-50%, -100%, 0);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      z-index: 12;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+      opacity: 0;
+      animation: pinFadeIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, bounce-pin 3s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    .pin:hover {
+      transform: translate3d(-50%, -100%, 0) scale(1.18);
+      z-index: 25;
+    }
+    .pin.active {
+      transform: translate3d(-50%, -100%, 0) scale(1.26);
+      z-index: 30;
+    }
+    .pin-visual {
+      position: relative;
+      width: clamp(48px, 7.5vw, 88px);
+      height: clamp(48px, 7.5vw, 88px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .pin-number {
+      position: absolute;
+      top: 43%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #b91c1c;
+      font-size: clamp(11px, 1.8vw, 19px);
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    /* ปุ่มโปร่งใสทับป้ายชื่อเมืองบนแผนที่ (กดเปิดโปสเตอร์) */
+    .label-hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(64px, 11.2vw, 134px);
+      height: clamp(24px, 4.3vw, 52px);
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      z-index: 13;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .label-hotspot-btn:hover,
+    .label-hotspot-btn.active {
+      background: rgba(254, 243, 199, 0.22);
+      border-color: rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+    .label-hotspot-btn:hover .pin-tooltip,
+    .label-hotspot-btn.force-show-tooltip .pin-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* หีบสมบัติ (chest.png -> กดเปิดกติกาและเกม) */
+    .chest-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(34px, 5.8vw, 66px);
+      height: clamp(34px, 5.8vw, 66px);
+      z-index: 14;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.4));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+    .chest-btn:hover {
+      filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.7));
+      z-index: 26;
+    }
+    .chest-btn:hover .chest-img {
+      transform: scale(1.18);
+    }
+    .chest-btn.collected {
+      opacity: 0.85;
+      filter: drop-shadow(0 3px 8px rgba(16, 185, 129, 0.65));
+    }
+    .chest-btn:hover .pin-tooltip,
+    .chest-btn.force-show-tooltip .pin-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0);
+    }
+    .chest-btn.force-show-tooltip {
+      z-index: 30;
+    }
+    .chest-btn.force-show-tooltip .chest-img {
+      transform: scale(1.25);
+    }
+
+    .chest-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pulse-ring {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: clamp(14px, 2.8vw, 24px);
+      height: clamp(5px, 1vw, 9px);
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 2s ease-out infinite;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: translate3d(-50%, 0, 0) scale(0.5); opacity: 0.85; }
+      100% { transform: translate3d(-50%, 0, 0) scale(2.4); opacity: 0; }
+    }
+    @keyframes bounce-pin {
+      0%, 100% { transform: translate3d(-50%, -100%, 0); }
+      50% { transform: translate3d(-50%, calc(-100% - 8px), 0); }
+    }
+    .pin:nth-child(odd) { animation-delay: 0.1s, 0.4s; }
+    .pin:nth-child(even) { animation-delay: 0.25s, 0.9s; }
+    @keyframes pinFadeIn {
+      from { opacity: 0; transform: translate3d(-50%, -100%, 0) scale(0.3); }
+      to { opacity: 1; transform: translate3d(-50%, -100%, 0) scale(1); }
+    }
+
+    /* Tooltip */
+    .pin-tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translate3d(-50%, -8px, 0);
+      background: rgba(15, 32, 39, 0.95);
+      color: #fef3c7;
+      padding: clamp(5px, 1.3vw, 8px) clamp(10px, 2.5vw, 15px);
+      border-radius: 10px;
+      font-size: clamp(11px, 2vw, 15px);
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pin-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px;
+      border-style: solid;
+      border-color: rgba(15, 32, 39, 0.95) transparent transparent transparent;
+    }
+    .pin:hover .pin-tooltip,
+    .pin.force-show-tooltip .pin-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* Overlay & Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      position: relative;
+      max-width: 700px;
+      width: 92%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+    .modal-content.poster-mode {
+      padding: 12px;
+      max-width: 760px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fff;
+      z-index: 10;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .modal-close:hover {
+      background: rgba(220, 38, 38, 0.9);
+      transform: scale(1.08);
+    }
+
+    /* Modal กติกาและด่านเกมหีบสมบัติ */
+    .chest-modal-content {
+      position: relative;
+      max-width: 860px;
+      width: 94%;
+      background: #0f172a;
+      border: 3px solid #fbbf24;
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+    .modal-overlay.active .chest-modal-content {
+      transform: scale(1);
+    }
+    .chest-game-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .chest-game-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .stage-btn {
+      position: absolute;
+      bottom: 5%;
+      height: 10%;
+      border-radius: 8px;
+      background: transparent;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .stage-btn:hover {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: #fcd34d;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+      transform: scale(1.05);
+    }
+    .stage-btn-1 { left: 7.5%; width: 15%; }
+    .stage-btn-2 { left: 42.5%; width: 15%; }
+    .stage-btn-3 { left: 74%; width: 15%; }
+
+    /* เมนูด้านซ้าย */
+    .sidebar-menu {
+      position: fixed;
+      top: 55%;
+      left: 20px;
+      transform: translate3d(0, -50%, 0);
+      width: 285px;
+      max-height: 75vh;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.25) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 16px;
+      padding: 15px 10px 15px 15px;
+      z-index: 45;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-menu.collapsed {
+      transform: translate3d(calc(-100% - 25px), -50%, 0);
+    }
+    .sidebar-toggle-btn {
+      position: absolute;
+      top: 20px;
+      right: -35px;
+      width: 35px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.5);
+      color: #1f2937;
+      border-radius: 0 10px 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 5px 0 15px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-left: none;
+      backdrop-filter: blur(10px);
+    }
+    .sidebar-toggle-btn:hover { background: rgba(255, 255, 255, 0.8); }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #1f2937;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      width: 100%;
+    }
+    .sidebar-item:hover:not(.city-locked) {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translate3d(4px, 0, 0);
+    }
+    @media (max-width: 768px) {
+      .sidebar-menu { left: 10px; width: 250px; top: 60%; }
+      .sidebar-menu.collapsed { transform: translate3d(calc(-100% - 15px), -50%, 0); }
+    }
+
+    /* ปุ่มควบคุมเสียง */
+    .audio-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      color: white;
+      padding: 10px;
+      border-radius: 50%;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .audio-control:hover { background: rgba(0, 0, 0, 0.75); transform: scale(1.08); }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .fade-enter { opacity: 0; transform: scale(0.98); }
+    .fade-enter-active { opacity: 1; transform: scale(1); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .fade-exit-active { opacity: 0; transform: scale(1.02); transition: opacity 0.35s ease, transform 0.35s ease; pointer-events: none; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.22); border-radius: 10px; }
+
+    /* กระดานฝึกฟังเสียง (ดาว 1–3) */
+    .pinyin-modal-content {
+      position: relative;
+      max-width: 920px;
+      width: 94%;
+      background: #1f1612;
+      border: 3px solid #fcd34d;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      transform: scale(0.92);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.active .pinyin-modal-content {
+      transform: scale(1);
+    }
+    .pinyin-board-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pinyin-board-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .pinyin-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 9.2%;
+      height: 16.5%;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pinyin-hotspot:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #fde047;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .pinyin-hotspot.playing {
+      background: rgba(253, 224, 71, 0.35);
+      border-color: #ffffff;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.95);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* ตัวละครตกแต่งมุมแผนที่ */
+    .map-mascot {
+      position: absolute;
+      width: clamp(64px, 11vw, 145px);
+      height: auto;
+      z-index: 16;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+    }
+    .mascot-fox {
+      right: 2%;
+      top: 6%;
+      animation: mascotFloatRight 3.8s ease-in-out infinite;
+    }
+    .mascot-phoenix {
+      left: 2%;
+      bottom: 2%;
+      animation: mascotFloatLeft 4.2s ease-in-out infinite;
+    }
+    @keyframes mascotFloatLeft {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes mascotFloatRight {
+      0%, 100% { transform: translateY(0) rotate(2deg); }
+      50% { transform: translateY(-10px) rotate(-2deg); }
+    }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+</head>
+<body class="h-full overflow-hidden">
+
+  <!-- เพลงพื้นหลัง -->
+  <audio id="bg-music" loop preload="metadata">
+    <source src="Media1.m4a" type="audio/mp4">
+  </audio>
+
+  <!-- หน้าปกแรก -->
+  <div id="welcome-screen" class="fixed inset-0 w-full h-[100dvh] z-50 overflow-hidden bg-black">
+    <video id="welcome-video" class="w-full h-full object-cover object-center" autoplay muted loop playsinline>
+      <source src="หน้าปกแรก.mp4" type="video/mp4">
+    </video>
+
+    <div class="absolute inset-x-0 flex justify-end z-10"
+         style="bottom: clamp(20px, 5vh, 56px); padding-right: clamp(16px, 4vw, 64px); padding-left: 16px;">
+      <button onclick="enterMap()"
+        class="bg-gradient-to-r from-purple-600/80 to-indigo-500/80 hover:from-purple-500 hover:to-indigo-400 text-white font-extrabold rounded-2xl border-2 border-amber-300 shadow-[0_10px_30px_rgba(88,28,135,0.45)] backdrop-blur-md transition-all duration-300 transform hover:scale-105 active:scale-95 whitespace-nowrap"
+        style="padding: clamp(10px, 1.8vw, 24px) clamp(24px, 5vw, 96px); font-size: clamp(16px, 2.2vw, 30px);">
+        เข้าสู่ระบบ →
+      </button>
+    </div>
+  </div>
+
+  <!-- หน้าแผนที่ 5 เมืองจีน -->
+  <div id="map-screen" class="fixed inset-0 w-full h-full overflow-y-auto overflow-x-hidden hidden"
+       style="background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 55%, #bae6fd 100%);">
+
+    <!-- เมนูซ้ายมือ -->
+    <div id="sidebar-menu" class="sidebar-menu">
+      <div class="sidebar-toggle-btn" onclick="toggleSidebar()" title="ซ่อน/แสดง รายชื่อ">
+        <svg id="toggle-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </div>
+      <div class="flex items-center justify-between gap-2 mb-2 border-b border-gray-400/30 pb-2">
+        <h2 class="text-base md:text-lg font-bold text-gray-800">📍 เลือกจุดการเรียนรู้</h2>
+        <button type="button" onclick="resetQuestProgress()"
+                class="text-xs px-2 py-1 rounded-md bg-slate-800/80 text-amber-200 hover:bg-slate-900 transition">
+          รีเซ็ต
+        </button>
+      </div>
+      <div id="sidebar-list-container" class="overflow-y-auto pr-2 custom-scroll flex flex-col gap-1 pb-4"></div>
+    </div>
+
+    <div class="min-h-full p-4 md:p-8 relative pb-28">
+      <!-- ปุ่มกลับ -->
+      <div class="mb-4 flex justify-start items-center max-w-6xl mx-auto pl-10 md:pl-0">
+        <button onclick="goBack()" class="flex items-center gap-2 px-4 md:px-6 py-2 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-lg backdrop-blur-sm border border-white/25 transition-all active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>กลับ</span>
+        </button>
+      </div>
+
+      <!-- หัวเรื่อง -->
+      <header class="text-center mb-5 md:mb-7">
+        <h1 id="map-title" class="text-2xl md:text-4xl font-bold text-amber-100 mb-1.5" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.4)">
+          สื่อการเรียนรู้ภาษาจีน
+        </h1>
+        <p class="text-amber-200 text-sm md:text-lg">มาเรียนภาษาจีนกับเหล่าซือมะลิกันเถอะแตะที่หมุดหรือเลือกจากเมนูซ้ายมือ</p>
+      </header>
+
+      <!-- แผนที่ -->
+      <div class="map-container" id="map-wrapper">
+        <img src="map.png"
+             alt="แผนที่ 5 เมืองสำคัญของจีน" class="map-image" id="map-image"
+             fetchpriority="high" decoding="async">
+
+        <!-- ดาว 3 ดวง -->
+        <img src="star.png" alt="ดาวดวงที่ 1" id="map-star" class="map-star"
+             style="left: 8%; top: 14%;"
+             onclick="showStarSummary()" title="มาออกเสียงพยัญชนะกันเถอะ">
+        <img src="star.png" alt="ดาวดวงที่ 2" id="map-star-2" class="map-star"
+             style="left: 8%; top: 32%;"
+             onclick="openStarBoard('vowel')" title="มาออกเสียงสระกันเถอะ">
+        <img src="star.png" alt="ดาวดวงที่ 3" id="map-star-3" class="map-star"
+             style="left: 8%; top: 50%;"
+             onclick="openStarBoard('tone')" title="มาออกเสียงวรรณยุกต์กันเถอะ">
+
+        <!-- ตัวละครมุม -->
+        <img src="จิ้งจอกเก้าหางร่ายมนตร์ดอกบัวชมพู.png" alt="จิ้งจอกเก้าหาง" class="map-mascot mascot-fox">
+        <img src="จอมเวทฟีนิกซ์เพลิงน้อย.png" alt="จอมเวทฟีนิกซ์เพลิงน้อย" class="map-mascot mascot-phoenix">
+
+        <div id="pins-container"></div>
+      </div>
+
+      <!-- ปุ่มเปิด/ปิดเพลง -->
+      <button onclick="toggleMusic()" class="audio-control" id="audio-btn" title="ปิด/เปิดเพลง">
+        <svg id="icon-sound-on" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+        </svg>
+        <svg id="icon-sound-off" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal เปิดโปสเตอร์เมือง / แจ้งเตือน -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content bg-gradient-to-br from-slate-900 to-teal-950 text-white border-2 border-amber-300/70 p-6 md:p-8 text-center">
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <img id="modal-icon" src="chest.png" alt="icon" class="w-24 h-24 mx-auto mb-3 object-contain drop-shadow-lg">
+      <h3 id="modal-heading" class="text-xl md:text-2xl font-bold text-amber-200 mb-2"></h3>
+      <p id="modal-body" class="text-sm md:text-base text-gray-100 leading-relaxed mb-5"></p>
+      <a id="modal-action" href="#" target="_blank" rel="noopener noreferrer"
+         class="hidden inline-block px-6 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold rounded-xl shadow-lg hover:scale-105 transition-transform">
+        เปิดสื่อการเรียนรู้
+      </a>
+    </div>
+  </div>
+
+  <!-- Modal กติกาและด่านเกมหีบสมบัติ -->
+  <div class="modal-overlay" id="chest-game-overlay">
+    <div class="chest-modal-content">
+      <button class="modal-close" onclick="closeChestGameModal()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="chest-game-wrapper">
+        <img src="Game.jpeg" alt="กติกาด่านเกมหีบสมบัติ" class="chest-game-img">
+        <button type="button" class="stage-btn stage-btn-1" onclick="playStage(1)" title="เข้าเล่นด่านที่ 1"></button>
+        <button type="button" class="stage-btn stage-btn-2" onclick="playStage(2)" title="เข้าเล่นด่านที่ 2"></button>
+        <button type="button" class="stage-btn stage-btn-3" onclick="playStage(3)" title="เข้าเล่นด่านที่ 3"></button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-2 pb-1 text-white">
+        <div id="chest-quest-status" class="text-xs md:text-sm text-amber-100"></div>
+        <button type="button" onclick="completeCurrentChestQuest()"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm transition">
+          ✓ ทำภารกิจหีบสำเร็จ (ปลดล็อกเมืองถัดไป)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal กระดานฝึกฟังเสียง (ดาว 1–3) -->
+  <div class="modal-overlay" id="pinyin-modal-overlay">
+    <div class="pinyin-modal-content">
+      <button class="modal-close" onclick="closeStarBoard('pinyin')" title="ปิดกระดาน">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="text-center text-amber-200 font-bold text-sm md:text-lg mb-2">
+        🔊 แบบฝึกฟังเสียงพยัญชนะจีน (声母 shēngmǔ)
+      </div>
+      <div class="pinyin-board-wrap">
+        <img src="pinyin-board.png" alt="กระดานพยัญชนะจีน 23 เสียง" class="pinyin-board-img">
+        <div id="pinyin-hotspots"></div>
+      </div>
+      <div id="pinyin-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
+        กำลังรอเลือกตัวอักษร (1 ตัวอักษร = 1 เสียง)
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="vowel-modal-overlay">
+    <div class="pinyin-modal-content">
+      <button class="modal-close" onclick="closeStarBoard('vowel')" title="ปิดกระดาน">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="text-center text-amber-200 font-bold text-sm md:text-lg mb-2">
+        🔊 แบบฝึกฟังเสียงสระจีน (韵母 yùnmǔ)
+      </div>
+      <div class="pinyin-board-wrap">
+        <img src="vowel-board.png" alt="กระดานสระจีน" class="pinyin-board-img">
+        <div id="vowel-hotspots"></div>
+      </div>
+      <div id="vowel-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
+        กำลังรอใส่ข้อมูลแบบฝึกสระ
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="tone-modal-overlay">
+    <div class="pinyin-modal-content">
+      <button class="modal-close" onclick="closeStarBoard('tone')" title="ปิดกระดาน">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="text-center text-amber-200 font-bold text-sm md:text-lg mb-2">
+        🔊 แบบฝึกฟังเสียงวรรณยุกต์จีน (声调 shēngdiào)
+      </div>
+      <div class="pinyin-board-wrap">
+        <img src="tone-board.png" alt="กระดานวรรณยุกต์จีน" class="pinyin-board-img">
+        <div id="tone-hotspots"></div>
+      </div>
+      <div id="tone-status" class="text-center text-xs md:text-sm text-amber-100/90 mt-2">
+        กำลังรอใส่ข้อมูลแบบฝึกวรรณยุกต์
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const welcomeVideo = document.getElementById('welcome-video');
+    const mapScreen = document.getElementById('map-screen');
+    const audio = document.getElementById('bg-music');
+
+    let isMusicPlaying = false;
+    let isUserMuted = false;
+    let isOnMapScreen = false;
+    let isActivityOpen = false;
+    let activeTooltip = null;
+    let currentChestLoc = null;
+
+    const virtualMediaItems = [
+      { id: "what-is-pinyin", number: "1", title: "พินอินคืออะไร?", cityId: "beijing" },
+      { id: "virtual-2", number: "2", title: "สื่อการเรียนรู้เสมือนจริง เรื่องที่ 2", cityId: "shanghai" },
+      { id: "virtual-3", number: "3", title: "สื่อการเรียนรู้เสมือนจริง เรื่องที่ 3", cityId: "chongqing" },
+      { id: "virtual-4", number: "4", title: "สื่อการเรียนรู้เสมือนจริง เรื่องที่ 4", cityId: "guangzhou" },
+      { id: "virtual-5", number: "5", title: "สื่อการเรียนรู้เสมือนจริง เรื่องที่ 5", cityId: "shenzhen" }
+    ];
+
+    const locations = [
+      {
+        id: "beijing",
+        displayNumber: "1",
+        activityName: "พินอินคืออะไร?",
+        youtubeId: "uRYtc54-C-M",
+        cityEn: "Beijing",
+        cityZh: "北京",
+        cityTh: "ปักกิ่ง",
+        menuPosterName: "โปสเตอร์เมืองปักกิ่ง (北京)",
+        posterImage: "poster.jpg",
+        pinPos: { x: 56, y: 27 },
+        labelPos: { x: 64.5, y: 23 },
+        labelSize: { w: 11.2, h: 4.3 },
+        chestPos: { x: 73, y: 23 },
+        chestTitle: "เกมหีบสมบัติปักกิ่ง (北京)",
+        stage1Url: "",
+        stage2Url: "",
+        stage3Url: ""
+      },
+      {
+        id: "shanghai",
+        displayNumber: "2",
+        activityName: "กิจกรรมเซี่ยงไฮ้ (วิดีโอ)",
+        youtubeId: "",
+        cityEn: "Shanghai",
+        cityZh: "上海",
+        cityTh: "เซี่ยงไฮ้",
+        menuPosterName: "โปสเตอร์เมืองเซี่ยงไฮ้ (上海)",
+        posterImage: "",
+        pinPos: { x: 81, y: 43 },
+        labelPos: { x: 89, y: 39.5 },
+        labelSize: { w: 11.2, h: 4.3 },
+        chestPos: { x: 97, y: 40 },
+        chestTitle: "เกมหีบสมบัติเซี่ยงไฮ้ (上海)",
+        stage1Url: "",
+        stage2Url: "",
+        stage3Url: ""
+      },
+      {
+        id: "chongqing",
+        displayNumber: "3",
+        activityName: "กิจกรรมฉงชิ่ง (วิดีโอ)",
+        youtubeId: "",
+        cityEn: "Chongqing",
+        cityZh: "重庆",
+        cityTh: "ฉงชิ่ง",
+        menuPosterName: "โปสเตอร์เมืองฉงชิ่ง (重庆)",
+        posterImage: "",
+        pinPos: { x: 37, y: 50 },
+        labelPos: { x: 45, y: 46.5 },
+        labelSize: { w: 11.2, h: 4.3 },
+        chestPos: { x: 53, y: 47 },
+        chestTitle: "เกมหีบสมบัติฉงชิ่ง (重庆)",
+        stage1Url: "",
+        stage2Url: "",
+        stage3Url: ""
+      },
+      {
+        id: "guangzhou",
+        displayNumber: "4",
+        activityName: "กิจกรรมกว่างโจว (วิดีโอ)",
+        youtubeId: "",
+        cityEn: "Guangzhou",
+        cityZh: "广州",
+        cityTh: "กว่างโจว",
+        menuPosterName: "โปสเตอร์เมืองกว่างโจว (广州)",
+        posterImage: "",
+        pinPos: { x: 54, y: 69 },
+        labelPos: { x: 62, y: 65 },
+        labelSize: { w: 11.2, h: 4.3 },
+        chestPos: { x: 70, y: 65 },
+        chestTitle: "เกมหีบสมบัติกว่างโจว (广州)",
+        stage1Url: "",
+        stage2Url: "",
+        stage3Url: ""
+      },
+      {
+        id: "shenzhen",
+        displayNumber: "5",
+        activityName: "กิจกรรมเซินเจิ้น (วิดีโอ)",
+        youtubeId: "",
+        cityEn: "Shenzhen",
+        cityZh: "深圳",
+        cityTh: "เซินเจิ้น",
+        menuPosterName: "โปสเตอร์เมืองเซินเจิ้น (深圳)",
+        posterImage: "",
+        pinPos: { x: 76, y: 91 },
+        labelPos: { x: 84.5, y: 86.5 },
+        labelSize: { w: 11.2, h: 4.3 },
+        chestPos: { x: 93, y: 86 },
+        chestTitle: "เกมหีบสมบัติเซินเจิ้น (深圳)",
+        stage1Url: "",
+        stage2Url: "",
+        stage3Url: ""
+      }
+    ];
+
+    // ระบบปลดล็อกตามลำดับเมือง
+    const STORAGE_KEY = 'china_map_quest_progress_v1';
+    const cityOrder = locations.map(l => l.id);
+
+    function createDefaultProgress() {
+      const data = {};
+      cityOrder.forEach((id, idx) => {
+        data[id] = {
+          unlocked: idx === 0,
+          posterViewed: false,
+          videoWatched: false,
+          chestCompleted: false
+        };
+      });
+      return data;
+    }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const base = createDefaultProgress();
+        cityOrder.forEach((id) => {
+          if (saved[id]) base[id] = Object.assign(base[id], saved[id]);
+        });
+        base[cityOrder[0]].unlocked = true;
+        return base;
+      } catch {
+        return createDefaultProgress();
+      }
+    }
+
+    let questProgress = loadProgress();
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(questProgress));
+    }
+
+    function isCityUnlocked(cityId) {
+      return Boolean(questProgress[cityId]?.unlocked);
+    }
+
+    function getMissingStepsText(cityId) {
+      const st = questProgress[cityId];
+      const missing = [];
+      if (!st.posterViewed) missing.push('กดป้ายชื่อเมือง');
+      if (!st.videoWatched) missing.push('กดหมุดสีแดงดูวิดีโอ');
+      if (!st.chestCompleted) missing.push('ทำภารกิจหีบสมบัติให้สำเร็จ');
+      return missing.join(' / ');
+    }
+
+    function checkAndUnlockNextCity(cityId) {
+      const st = questProgress[cityId];
+      if (!st) return;
+      if (st.posterViewed && st.videoWatched && st.chestCompleted) {
+        const idx = cityOrder.indexOf(cityId);
+        const nextId = cityOrder[idx + 1];
+        if (nextId) questProgress[nextId].unlocked = true;
+      }
+      saveProgress();
+      applyCityLockVisuals();
+    }
+
+    function guardCityAccess(loc, onAllowed) {
+      if (!isCityUnlocked(loc.id)) {
+        const idx = cityOrder.indexOf(loc.id);
+        const prevCity = locations[idx - 1];
+        showModalContent({
+          icon: 'chest.png',
+          heading: `🔒 ยังไม่ปลดล็อก${loc.cityTh} (${loc.cityZh})`,
+          body: `ต้องทำภารกิจของ${prevCity.cityTh}ให้ครบทั้ง 3 อย่างก่อนครับ (ขาด: ${getMissingStepsText(prevCity.id)})`
+        });
+        return;
+      }
+      onAllowed();
+    }
+
+    function applyCityLockVisuals() {
+      locations.forEach((loc) => {
+        const unlocked = isCityUnlocked(loc.id);
+        const st = questProgress[loc.id];
+
+        ['pin', 'label', 'chest'].forEach((prefix) => {
+          const el = document.getElementById(`${prefix}-${loc.id}`);
+          if (!el) return;
+          el.classList.toggle('city-locked', !unlocked);
+          el.setAttribute('aria-disabled', String(!unlocked));
+
+          let badge = el.querySelector('.lock-badge');
+          if (!unlocked && !badge) {
+            badge = document.createElement('span');
+            badge.className = 'lock-badge';
+            badge.textContent = '🔒';
+            el.appendChild(badge);
+          } else if (unlocked && badge) {
+            badge.remove();
+          }
+        });
+
+        const chestBtn = document.getElementById(`chest-${loc.id}`);
+        if (chestBtn) chestBtn.classList.toggle('collected', Boolean(st?.chestCompleted));
+
+        document.querySelectorAll(`[data-city-lock="${loc.id}"]`).forEach((itemEl) => {
+          itemEl.classList.toggle('city-locked', !unlocked);
+          const lockSlot = itemEl.querySelector('.menu-lock-icon');
+          if (lockSlot) lockSlot.textContent = unlocked ? (st?.chestCompleted ? '✓' : '') : '🔒';
+        });
+      });
+    }
+
+    function resetQuestProgress() {
+      questProgress = createDefaultProgress();
+      saveProgress();
+      applyCityLockVisuals();
+      showModalContent({
+        icon: 'chest.png',
+        heading: 'รีเซ็ตความคืบหน้าแล้ว',
+        body: 'กลับไปเริ่มต้นที่เมืองปักกิ่ง เรียบร้อยครับ'
+      });
+    }
+
+    function updateAudioIcon() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !isMusicPlaying);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', isMusicPlaying);
+    }
+
+    function pauseBgMusicForExternal() {
+      audio.pause();
+      isMusicPlaying = false;
+      updateAudioIcon();
+    }
+
+    function syncBgMusic() {
+      const shouldPlay = isOnMapScreen && !isActivityOpen && !isUserMuted && !document.hidden;
+      if (shouldPlay) {
+        audio.volume = 0.5;
+        audio.play().then(() => {
+          isMusicPlaying = true;
+          updateAudioIcon();
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        isMusicPlaying = false;
+        updateAudioIcon();
+      }
+    }
+
+    function toggleMusic() {
+      isUserMuted = !isUserMuted;
+      syncBgMusic();
+    }
+
+    function enterMap() {
+      if (welcomeVideo) welcomeVideo.pause();
+      isOnMapScreen = true;
+      syncBgMusic();
+      welcomeScreen.classList.add('fade-exit-active');
+
+      setTimeout(() => {
+        welcomeScreen.classList.add('hidden');
+        welcomeScreen.classList.remove('fade-exit-active');
+        mapScreen.classList.remove('hidden');
+
+        if (window.innerWidth <= 768) {
+          document.getElementById('sidebar-menu').classList.add('collapsed');
+          document.getElementById('toggle-icon').setAttribute('d', 'M9 5l7 7-7 7');
+        }
+
+        requestAnimationFrame(() => {
+          mapScreen.classList.add('fade-enter');
+          requestAnimationFrame(() => {
+            mapScreen.classList.add('fade-enter-active');
+            mapScreen.classList.remove('fade-enter');
+            setTimeout(() => mapScreen.classList.remove('fade-enter-active'), 500);
+          });
+        });
+      }, 350);
+    }
+
+    function goBack() {
+      isOnMapScreen = false;
+      audio.currentTime = 0;
+      syncBgMusic();
+      mapScreen.classList.add('fade-exit-active');
+
+      setTimeout(() => {
+        mapScreen.classList.add('hidden');
+        mapScreen.classList.remove('fade-exit-active', 'fade-enter-active');
+        welcomeScreen.classList.remove('hidden');
+        if (welcomeVideo) welcomeVideo.play().catch(() => {});
+
+        requestAnimationFrame(() => {
+          welcomeScreen.classList.add('fade-enter');
+          requestAnimationFrame(() => {
+            welcomeScreen.classList.add('fade-enter-active');
+            welcomeScreen.classList.remove('fade-enter');
+            setTimeout(() => welcomeScreen.classList.remove('fade-enter-active'), 500);
+          });
+        });
+      }, 350);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar-menu');
+      const icon = document.getElementById('toggle-icon');
+      sidebar.classList.toggle('collapsed');
+      icon.setAttribute('d', sidebar.classList.contains('collapsed') ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7');
+    }
+
+    function handleTouchTooltip(el, onSecondTap) {
+      const isTouch = window.matchMedia("(hover: none)").matches;
+      if (isTouch) {
+        if (activeTooltip !== el) {
+          if (activeTooltip) activeTooltip.classList.remove('force-show-tooltip');
+          el.classList.add('force-show-tooltip');
+          activeTooltip = el;
+          return;
+        }
+        el.classList.remove('force-show-tooltip');
+        activeTooltip = null;
+      }
+      onSecondTap();
+    }
+
+    function focusMapElement(el) {
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      el.classList.add('active', 'force-show-tooltip');
+      setTimeout(() => el.classList.remove('active', 'force-show-tooltip'), 2400);
+    }
+
+    function createPinsAndList() {
+      const pinsContainer = document.getElementById('pins-container');
+      const sidebarList = document.getElementById('sidebar-list-container');
+      const fragmentPins = document.createDocumentFragment();
+
+      const videoSection = document.createElement('div');
+      videoSection.innerHTML = '<div class="text-sm font-bold text-sky-800 bg-white/70 rounded-lg px-3 py-1.5 mt-1 mb-2 shadow-sm">🎬 สื่อการเรียนรู้เสมือนจริง</div>';
+
+      const posterSection = document.createElement('div');
+      posterSection.innerHTML = '<div class="text-sm font-bold text-red-700 bg-white/70 rounded-lg px-3 py-1.5 mt-3 mb-2 shadow-sm">📍 โปสเตอร์เมืองแห่งการเรียนรู้</div>';
+
+      const chestSection = document.createElement('div');
+      chestSection.innerHTML = '<div class="text-sm font-bold text-purple-700 bg-white/70 rounded-lg px-3 py-1.5 mt-3 mb-2 shadow-sm">🎁 เกมหีบสมบัติ</div>';
+
+      const starSection = document.createElement('div');
+      starSection.innerHTML = '<div class="text-sm font-bold text-amber-700 bg-white/70 rounded-lg px-3 py-1.5 mt-3 mb-2 shadow-sm">⭐ กิจกรรมฝึกฟังเสียง</div>';
+
+      virtualMediaItems.forEach((item) => {
+        const loc = locations.find(l => l.id === item.cityId);
+        const btn = document.createElement('div');
+        btn.className = 'sidebar-item';
+        btn.setAttribute('data-city-lock', item.cityId);
+        btn.innerHTML = `
+          <div style="background: #0284c7; color: white; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; border: 2px solid #bae6fd;">
+            ${item.number}
+          </div>
+          <div class="text-xs md:text-sm leading-tight font-medium flex-1">${item.title}</div>
+          <span class="menu-lock-icon text-sm"></span>
+        `;
+        btn.addEventListener('click', () => {
+          guardCityAccess(loc, () => {
+            if (window.innerWidth <= 768) toggleSidebar();
+            focusMapElement(document.getElementById(`pin-${item.cityId}`));
+          });
+        });
+        videoSection.appendChild(btn);
+      });
+
+      locations.forEach((loc) => {
+        // 1) หมุดบนแผนที่ -> ดูวิดีโอ
+        const pinEl = document.createElement('div');
+        pinEl.className = 'pin';
+        pinEl.id = `pin-${loc.id}`;
+        pinEl.style.left = `${loc.pinPos.x}%`;
+        pinEl.style.top = `${loc.pinPos.y}%`;
+        pinEl.innerHTML = `
+          <div class="pin-tooltip">${loc.displayNumber}. ${loc.activityName}</div>
+          <div class="pulse-ring"></div>
+          <div class="pin-visual">
+            <img src="pin.png" alt="${loc.activityName}" class="pin-img">
+            <span class="pin-number">${loc.displayNumber}</span>
+          </div>
+        `;
+        pinEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          guardCityAccess(loc, () => {
+            handleTouchTooltip(pinEl, () => {
+              questProgress[loc.id].videoWatched = true;
+              checkAndUnlockNextCity(loc.id);
+              openCityVideo(loc);
+            });
+          });
+        });
+        fragmentPins.appendChild(pinEl);
+
+        // 2) ป้ายชื่อเมือง -> ดูโปสเตอร์
+        const labelBtn = document.createElement('button');
+        labelBtn.type = 'button';
+        labelBtn.className = 'label-hotspot-btn';
+        labelBtn.id = `label-${loc.id}`;
+        labelBtn.title = `ดูโปสเตอร์ ${loc.cityZh} ${loc.cityEn}`;
+        labelBtn.style.left = `${loc.labelPos.x}%`;
+        labelBtn.style.top = `${loc.labelPos.y}%`;
+        if (loc.labelSize) {
+          const lw = loc.labelSize.w ?? 11.2;
+          const lh = loc.labelSize.h ?? 4.3;
+          labelBtn.style.width = `clamp(56px, ${lw}vw, ${Math.round(lw * 12)}px)`;
+          labelBtn.style.height = `clamp(22px, ${lh}vw, ${Math.round(lh * 12)}px)`;
+        }
+        labelBtn.innerHTML = `<div class="pin-tooltip">โปสเตอร์ ${loc.cityZh} ${loc.cityEn}</div>`;
+        labelBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          guardCityAccess(loc, () => {
+            handleTouchTooltip(labelBtn, () => {
+              questProgress[loc.id].posterViewed = true;
+              checkAndUnlockNextCity(loc.id);
+              openCityPoster(loc);
+            });
+          });
+        });
+        fragmentPins.appendChild(labelBtn);
+
+        // 3) หีบสมบัติ -> ทำภารกิจ
+        const chestBtn = document.createElement('button');
+        chestBtn.type = 'button';
+        chestBtn.className = 'chest-btn';
+        chestBtn.id = `chest-${loc.id}`;
+        chestBtn.title = loc.chestTitle;
+        chestBtn.style.left = `${loc.chestPos.x}%`;
+        chestBtn.style.top = `${loc.chestPos.y}%`;
+        chestBtn.innerHTML = `
+          <div class="pin-tooltip">${loc.chestTitle}</div>
+          <img src="chest.png" alt="${loc.chestTitle}" class="chest-img">
+        `;
+        chestBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          guardCityAccess(loc, () => openChestGameModal(loc, chestBtn));
+        });
+        fragmentPins.appendChild(chestBtn);
+
+        // เมนูย่อยโปสเตอร์
+        const posterListBtn = document.createElement('div');
+        posterListBtn.className = 'sidebar-item';
+        posterListBtn.setAttribute('data-city-lock', loc.id);
+        posterListBtn.innerHTML = `
+          <div style="background: #dc2626; color: white; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; border: 2px solid #fcd34d;">
+            ${loc.displayNumber}
+          </div>
+          <div class="text-xs md:text-sm leading-tight font-medium flex-1">${loc.menuPosterName}</div>
+          <span class="menu-lock-icon text-sm"></span>
+        `;
+        posterListBtn.addEventListener('click', () => {
+          guardCityAccess(loc, () => {
+            if (window.innerWidth <= 768) toggleSidebar();
+            focusMapElement(document.getElementById(`label-${loc.id}`));
+          });
+        });
+        posterSection.appendChild(posterListBtn);
+
+        // เมนูย่อยหีบสมบัติ
+        const chestListBtn = document.createElement('div');
+        chestListBtn.className = 'sidebar-item';
+        chestListBtn.setAttribute('data-city-lock', loc.id);
+        chestListBtn.innerHTML = `
+          <div style="background: #7c3aed; color: white; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; border: 2px solid #fcd34d;">
+            ${loc.displayNumber}
+          </div>
+          <div class="text-xs md:text-sm leading-tight font-medium flex-1">${loc.chestTitle}</div>
+          <span class="menu-lock-icon text-sm"></span>
+        `;
+        chestListBtn.addEventListener('click', () => {
+          guardCityAccess(loc, () => {
+            if (window.innerWidth <= 768) toggleSidebar();
+            focusMapElement(document.getElementById(`chest-${loc.id}`));
+          });
+        });
+        chestSection.appendChild(chestListBtn);
+      });
+
+      const starMenus = [
+        { label: "มาออกเสียงพยัญชนะกันเถอะ", id: "map-star", action: () => openStarBoard('pinyin') },
+        { label: "มาออกเสียงสระกันเถอะ", id: "map-star-2", action: () => openStarBoard('vowel') },
+        { label: "มาออกเสียงวรรณยุกต์กันเถอะ", id: "map-star-3", action: () => openStarBoard('tone') }
+      ];
+      starMenus.forEach((item) => {
+        const btn = document.createElement('div');
+        btn.className = 'sidebar-item';
+        btn.innerHTML = `
+          <div style="background: #f59e0b; color: white; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 2px solid #fef3c7;">
+            ★
+          </div>
+          <div class="text-xs md:text-sm leading-tight font-medium">${item.label}</div>
+        `;
+        btn.addEventListener('click', () => {
+          if (window.innerWidth <= 768) toggleSidebar();
+          focusMapElement(document.getElementById(item.id));
+          item.action();
+        });
+        starSection.appendChild(btn);
+      });
+
+      pinsContainer.innerHTML = '';
+      pinsContainer.appendChild(fragmentPins);
+
+      sidebarList.innerHTML = '';
+      sidebarList.appendChild(videoSection);
+      sidebarList.appendChild(posterSection);
+      sidebarList.appendChild(chestSection);
+      sidebarList.appendChild(starSection);
+
+      applyCityLockVisuals();
+    }
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const chestGameOverlay = document.getElementById('chest-game-overlay');
+
+    function showModalContent({ icon, heading, body, actionText, actionUrl, isPoster = false }) {
+      const contentEl = modalOverlay.querySelector('.modal-content');
+      const iconEl = document.getElementById('modal-icon');
+      const headingEl = document.getElementById('modal-heading');
+      const bodyEl = document.getElementById('modal-body');
+      const actionEl = document.getElementById('modal-action');
+
+      contentEl.classList.toggle('poster-mode', isPoster);
+
+      iconEl.src = icon;
+      iconEl.className = isPoster
+        ? 'w-full max-h-[78vh] mx-auto object-contain rounded-xl drop-shadow-lg'
+        : 'w-24 h-24 mx-auto mb-3 object-contain drop-shadow-lg';
+
+      headingEl.textContent = heading || '';
+      headingEl.classList.toggle('hidden', isPoster || !heading);
+
+      bodyEl.textContent = body || '';
+      bodyEl.classList.toggle('hidden', isPoster || !body);
+
+      if (actionUrl) {
+        actionEl.href = actionUrl;
+        actionEl.textContent = actionText || 'เปิดสื่อการเรียนรู้';
+        actionEl.classList.remove('hidden');
+      } else {
+        actionEl.classList.add('hidden');
+      }
+
+      modalOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      mapScreen.style.overflowY = 'hidden';
+      isActivityOpen = true;
+      syncBgMusic();
+    }
+
+    function openCityVideo(loc) {
+      const videoId = (loc.youtubeId || '').trim();
+      if (videoId) {
+        pauseBgMusicForExternal();
+        window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      showModalContent({
+        icon: 'pin.png',
+        heading: loc.activityName,
+        body: 'บันทึกว่าดูวิดีโอของเมืองนี้แล้วครับ (ยังไม่ได้ใส่ youtubeId จริง)'
+      });
+    }
+
+    function openCityPoster(loc) {
+      if (loc.posterImage) {
+        showModalContent({
+          icon: loc.posterImage,
+          heading: '',
+          body: '',
+          isPoster: true
+        });
+        return;
+      }
+      showModalContent({
+        icon: 'pin.png',
+        heading: `โปสเตอร์ ${loc.cityZh} ${loc.cityEn} (${loc.cityTh})`,
+        body: 'บันทึกว่าดูข้อมูลเมืองนี้แล้วครับ — ใส่รูปโปสเตอร์เพิ่มที่ช่อง posterImage ได้เลย'
+      });
+    }
+
+    function updateChestQuestStatusText(loc) {
+      const st = questProgress[loc.id];
+      const statusEl = document.getElementById('chest-quest-status');
+      statusEl.textContent =
+        `${loc.chestTitle} | ข้อมูลเมือง: ${st.posterViewed ? '✓' : '✗'} | วิดีโอ: ${st.videoWatched ? '✓' : '✗'} | หีบ: ${st.chestCompleted ? '✓' : '✗'}`;
+    }
+
+    function openChestGameModal(loc) {
+      currentChestLoc = loc;
+      updateChestQuestStatusText(loc);
+      chestGameOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      mapScreen.style.overflowY = 'hidden';
+      isActivityOpen = true;
+      syncBgMusic();
+    }
+
+    function closeChestGameModal() {
+      chestGameOverlay.classList.remove('active');
+      currentChestLoc = null;
+      document.body.style.overflow = '';
+      mapScreen.style.overflowY = 'auto';
+      isActivityOpen = false;
+      syncBgMusic();
+    }
+
+    function completeCurrentChestQuest() {
+      if (!currentChestLoc) return;
+      const loc = currentChestLoc;
+      questProgress[loc.id].chestCompleted = true;
+      checkAndUnlockNextCity(loc.id);
+      updateChestQuestStatusText(loc);
+
+      const idx = cityOrder.indexOf(loc.id);
+      const nextCity = locations[idx + 1];
+      closeChestGameModal();
+
+      if (questProgress[loc.id].posterViewed && questProgress[loc.id].videoWatched && nextCity) {
+        showModalContent({
+          icon: 'chest.png',
+          heading: `ปลดล็อก${nextCity.cityTh}แล้ว!`,
+          body: `คุณทำภารกิจของ${loc.cityTh}ครบทั้ง 3 อย่างแล้ว สามารถไปต่อที่${nextCity.cityTh}ได้เลย`
+        });
+      } else {
+        showModalContent({
+          icon: 'chest.png',
+          heading: `บันทึกภารกิจหีบ${loc.cityTh}แล้ว`,
+          body: `ยังขาดขั้นตอนของ${loc.cityTh}: ${getMissingStepsText(loc.id)}`
+        });
+      }
+    }
+
+    function playStage(stageNum) {
+      if (!currentChestLoc) return;
+      const url = (currentChestLoc[`stage${stageNum}Url`] || '').trim();
+      if (url) {
+        pauseBgMusicForExternal();
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        alert(`ด่านที่ ${stageNum} ของ${currentChestLoc.cityTh} กำลังเตรียมพร้อมครับ`);
+      }
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+      mapScreen.style.overflowY = 'auto';
+      isActivityOpen = false;
+      syncBgMusic();
+    }
+
+    document.getElementById('map-wrapper').addEventListener('click', () => {
+      if (activeTooltip) {
+        activeTooltip.classList.remove('force-show-tooltip');
+        activeTooltip = null;
+      }
+    });
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+    chestGameOverlay.addEventListener('click', (e) => { if (e.target === chestGameOverlay) closeChestGameModal(); });
+    document.addEventListener('visibilitychange', syncBgMusic);
+
+    const pinyinInitials = [
+      { ch: 'b', x: 25.8, y: 22.5 }, { ch: 'p', x: 36.5, y: 22.5 }, { ch: 'm', x: 46.8, y: 22.5 },
+      { ch: 'f', x: 57.3, y: 22.5 }, { ch: 'd', x: 67.5, y: 22.5 }, { ch: 't', x: 77.8, y: 22.5 },
+      { ch: 'n', x: 26.1, y: 40.2 }, { ch: 'l', x: 35.8, y: 41 }, { ch: 'g', x: 46.2, y: 40.2 },
+      { ch: 'k', x: 57.3, y: 40.2 }, { ch: 'h', x: 67.7, y: 40.2 }, { ch: 'j', x: 77.5, y: 40.2 },
+      { ch: 'q', x: 24.5, y: 58.5 }, { ch: 'x', x: 35.5, y: 58.7 }, { ch: 'zh', x: 46.5, y: 58.9 },
+      { ch: 'ch', x: 57.6, y: 59 }, { ch: 'sh', x: 69.5, y: 58.5 }, { ch: 'r', x: 79.4, y: 58.3 },
+      { ch: 'z', x: 31.5, y: 76.8 }, { ch: 'c', x: 42.1, y: 76.8 }, { ch: 's', x: 52.5, y: 76.8 },
+      { ch: 'y', x: 62.7, y: 76.8 }, { ch: 'w', x: 72.4, y: 76.8 }
+    ];
+
+    const starBoardsConfig = {
+      pinyin: { overlayId: 'pinyin-modal-overlay', hotspotsId: 'pinyin-hotspots', statusId: 'pinyin-status', soundFolder: 'sounds', items: pinyinInitials },
+      vowel: { overlayId: 'vowel-modal-overlay', hotspotsId: 'vowel-hotspots', statusId: 'vowel-status', soundFolder: 'sounds-vowel', items: [] },
+      tone: { overlayId: 'tone-modal-overlay', hotspotsId: 'tone-hotspots', statusId: 'tone-status', soundFolder: 'sounds-tone', items: [] }
+    };
+
+    let currentStarAudio = null;
+
+    function buildStarBoard(key) {
+      const cfg = starBoardsConfig[key];
+      const container = document.getElementById(cfg.hotspotsId);
+      if (!container) return;
+      container.innerHTML = '';
+      cfg.items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pinyin-hotspot';
+        btn.style.left = `${item.x}%`;
+        btn.style.top = `${item.y}%`;
+        btn.setAttribute('aria-label', `ฟังเสียง ${item.ch}`);
+        btn.title = `คลิกเพื่อฟังเสียง "${item.ch}"`;
+        btn.addEventListener('click', () => playStarSound(key, item.ch, btn));
+        container.appendChild(btn);
+      });
+    }
+
+    function playStarSound(key, ch, btn) {
+      const cfg = starBoardsConfig[key];
+      const overlay = document.getElementById(cfg.overlayId);
+      const status = document.getElementById(cfg.statusId);
+      overlay.querySelectorAll('.pinyin-hotspot.playing').forEach(el => el.classList.remove('playing'));
+      btn.classList.add('playing');
+      status.textContent = `เสียง: "${ch}"`;
+
+      if (currentStarAudio) {
+        currentStarAudio.pause();
+        currentStarAudio.currentTime = 0;
+      }
+      currentStarAudio = new Audio(`${cfg.soundFolder}/${ch}.mp3`);
+      currentStarAudio.play().catch(() => {
+        status.textContent = `ยังไม่พบไฟล์เสียง ${cfg.soundFolder}/${ch}.mp3`;
+      });
+      currentStarAudio.onended = () => btn.classList.remove('playing');
+      setTimeout(() => btn.classList.remove('playing'), 1200);
+    }
+
+    function openStarBoard(key) {
+      const cfg = starBoardsConfig[key];
+      const overlay = document.getElementById(cfg.overlayId);
+      if (!overlay) return;
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      mapScreen.style.overflowY = 'hidden';
+      isActivityOpen = true;
+      syncBgMusic();
+    }
+
+    function closeStarBoard(key) {
+      const cfg = starBoardsConfig[key];
+      const overlay = document.getElementById(cfg.overlayId);
+      if (!overlay) return;
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+      mapScreen.style.overflowY = 'auto';
+      if (currentStarAudio) {
+        currentStarAudio.pause();
+        currentStarAudio.currentTime = 0;
+      }
+      isActivityOpen = false;
+      syncBgMusic();
+    }
+
+    function showStarSummary() {
+      openStarBoard('pinyin');
+    }
+
+    Object.keys(starBoardsConfig).forEach((key) => {
+      const overlay = document.getElementById(starBoardsConfig[key].overlayId);
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeStarBoard(key);
+        });
+      }
+      buildStarBoard(key);
+    });
+
+    createPinsAndList();
+  </script>
+</body>
+</html>
